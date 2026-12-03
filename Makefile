@@ -1,29 +1,17 @@
 NAME		= DigMaster
+DEBUGNAME	= DebugMaster
 
 OBJ_DIR		= obj
 RAYLIB_DIR	= libs/raylib/src
 
-SRCS		= srcs/main.c \
-			srcs/buttonComponant/UiButtonHandler.c
-MAP_SRCS	= srcs/map/ores.c \
-			srcs/map/zones.c \
-			srcs/map/map.c \
-			srcs/map/display.c \
-			srcs/map/mining.c
+SRCS		= srcs/main.cpp
 
-WEAPNS_SRCS = srcs/weapons/pickaxe_radius.c \
-			srcs/weapons/pickaxes.c \
-			srcs/weapons/helmets.c \
-			srcs/weapons/chestplates.c \
-			srcs/weapons/leggings.c \
-			srcs/weapons/boots.c
-
-PLAYER_SRCS = srcs/player/player.c \
-			srcs/player/inventory.c \
-			srcs/player/sellMenu.c
-
-OBJS		= $(SRCS:%.c=$(OBJ_DIR)/%.o) $(MAP_SRCS:%.c=$(OBJ_DIR)/%.o) $(WEAPNS_SRCS:%.c=$(OBJ_DIR)/%.o) $(PLAYER_SRCS:%.c=$(OBJ_DIR)/%.o)
+OBJS		= $(SRCS:%.cpp=$(OBJ_DIR)/%.o)
 RAYLIB		= libs/raylib/src/libraylib.a
+
+OBJLIBS		= -L./libs/raylib/src
+# 			-I./includes/funcs \
+# 			-I./includes/structs
 LIBS		= -L./libs/raylib/src \
 			-I./includes/funcs \
 			-I./includes/structs \
@@ -35,33 +23,47 @@ LIBS		= -L./libs/raylib/src \
 			-lrt \
 			-lX11
 
-CC			= cc
-CFLAGS		= -Wall -Wextra -g -I./includes -I$(RAYLIB_DIR) -O2
+CC			= c++
+CFLAGS		= -Wall -Wextra -Werror -I./includes -I$(RAYLIB_DIR) -O2
+CFLAGSDEBUG	= -Wall -Wextra -Werror -g -I./includes -I$(RAYLIB_DIR) -O1
 
 all: $(RAYLIB) $(NAME)
 
 run: all
+	@echo "Executing DigMaster"
 	./$(NAME)
 
-mine: clean all
+debug: clean $(RAYLIB) $(NAMEDEBUG)
+	@echo "Executing debug"
+	./$(NAMEDEBUG)
 
 $(RAYLIB):
 	make -C $(RAYLIB_DIR)
 
-$(OBJ_DIR)/%.o: %.c
+$(OBJ_DIR)/%.o: %.cpp
+	@echo "Checking directory"
 	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(LIBS) -c $< -o $@
+	@echo "Making object files"
+	$(CC) $(CFLAGS) $(OBJLIBS) -c $< -o $@
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) $(LIBS) -lreadline -o $(NAME)
+	@echo "Compiling main executable"
+	$(CC) $(CFLAGS) $(OBJS) $(LIBS) -o $(NAME)
+
+$(DEBUGNAME): $(OBJS)
+	@echo "Compiling debug executable"
+	$(CC) $(CFLAGSDEBUG) $(OBJS) $(LIBS) -o $(NAME)
 
 clean:
+	@echo "Removing obj files"
 	rm -rf $(OBJ_DIR)/*
 
 fclean: clean
-	rm -f $(NAME)
+	@echo "Removing executable"
+	rm -f $(NAME) $(NAMEDEBUG)
+	@echo "Cleaning raylib"
 	make -C $(RAYLIB_DIR) clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all run debug clean fclean re
