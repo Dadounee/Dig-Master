@@ -70,11 +70,13 @@ void    invButtonClick(void *infos)
     if (player->gameState == INVENTORY)
     {
         player->gameState = MINING;
+        changeButtonStateName("sellInvButton", DISABLED);
         changeButtonStateName("returnBackButton", DISABLED);
     }    
     else
     {
         player->gameState = INVENTORY;
+        changeButtonStateName("sellInvButton", ACTIVE);
         changeButtonStateName("returnBackButton", ACTIVE);
     }
 }
